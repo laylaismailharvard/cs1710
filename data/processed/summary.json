@@ -1,0 +1,683 @@
+{
+  "generated_by": "scripts/clean_bluebikes.py",
+  "months": [
+    "2025-08",
+    "2025-09",
+    "2025-10",
+    "2025-11",
+    "2025-12",
+    "2026-01",
+    "2026-02",
+    "2026-03",
+    "2026-04",
+    "2026-05"
+  ],
+  "days": {
+    "2025-08": {
+      "weekday": 21,
+      "weekend": 10
+    },
+    "2025-09": {
+      "weekday": 22,
+      "weekend": 8
+    },
+    "2025-10": {
+      "weekday": 23,
+      "weekend": 8
+    },
+    "2025-11": {
+      "weekday": 20,
+      "weekend": 10
+    },
+    "2025-12": {
+      "weekday": 23,
+      "weekend": 8
+    },
+    "2026-01": {
+      "weekday": 22,
+      "weekend": 9
+    },
+    "2026-02": {
+      "weekday": 20,
+      "weekend": 8
+    },
+    "2026-03": {
+      "weekday": 22,
+      "weekend": 9
+    },
+    "2026-04": {
+      "weekday": 22,
+      "weekend": 8
+    },
+    "2026-05": {
+      "weekday": 21,
+      "weekend": 10
+    },
+    "all": {
+      "weekday": 216,
+      "weekend": 88
+    }
+  },
+  "rules": {
+    "weekday": "Monday-Friday (holidays not removed, as in Milestone 7)",
+    "departures": "counted at the start station in the start hour",
+    "arrivals": "counted at the end station in the end hour",
+    "flow_counts_use": "all valid trips (no duration cap)",
+    "ride_times_use": "rides of 1-60 min with both stations recorded",
+    "ebike_comparison": ">= 10 rides on each bike type, docks >= 0.3 km apart"
+  },
+  "totals": {
+    "raw_trips": 3525649,
+    "valid_trips": 3525087,
+    "ride_time_trips": 3458269,
+    "harvard_valid_trips": 307528,
+    "harvard_ride_time_trips": 302177,
+    "harvard_station_pair_trips": 42054,
+    "harvard_share_pct": 8.72
+  },
+  "ebike": {
+    "comparable_routes": 115,
+    "comparable_rides": 39965,
+    "median_saving_min": 1.29,
+    "routes_ebike_faster": 111
+  },
+  "cleaning": {
+    "2025-08": {
+      "file": "202508-bluebikes-tripdata.csv",
+      "steps": [
+        {
+          "step": "Raw rows",
+          "rows_after": 549014,
+          "removed": 0,
+          "reason": ""
+        },
+        {
+          "step": "Parseable timestamps",
+          "rows_after": 549014,
+          "removed": 0,
+          "reason": "unparseable start/end"
+        },
+        {
+          "step": "Unique ride_id",
+          "rows_after": 549014,
+          "removed": 0,
+          "reason": "duplicate ride ids"
+        },
+        {
+          "step": "Known bike type",
+          "rows_after": 549014,
+          "removed": 0,
+          "reason": "not classic/electric"
+        },
+        {
+          "step": "Starts in this month",
+          "rows_after": 548990,
+          "removed": 24,
+          "reason": "started in the previous month"
+        },
+        {
+          "step": "Positive duration",
+          "rows_after": 548990,
+          "removed": 0,
+          "reason": "zero or negative duration"
+        },
+        {
+          "step": "Duration >= 1 min",
+          "rows_after": 548990,
+          "removed": 0,
+          "reason": "false starts"
+        },
+        {
+          "step": "Duration <= 60 min (ride times only)",
+          "rows_after": 533689,
+          "removed": 15301,
+          "reason": "leisure loops, unreturned or mis-docked bikes"
+        },
+        {
+          "step": "Both stations recorded (ride times only)",
+          "rows_after": 533279,
+          "removed": 410,
+          "reason": "dockless e-bike trips"
+        }
+      ]
+    },
+    "2025-09": {
+      "file": "202509-bluebikes-tripdata.csv",
+      "steps": [
+        {
+          "step": "Raw rows",
+          "rows_after": 586979,
+          "removed": 0,
+          "reason": ""
+        },
+        {
+          "step": "Parseable timestamps",
+          "rows_after": 586979,
+          "removed": 0,
+          "reason": "unparseable start/end"
+        },
+        {
+          "step": "Unique ride_id",
+          "rows_after": 586979,
+          "removed": 0,
+          "reason": "duplicate ride ids"
+        },
+        {
+          "step": "Known bike type",
+          "rows_after": 586979,
+          "removed": 0,
+          "reason": "not classic/electric"
+        },
+        {
+          "step": "Starts in this month",
+          "rows_after": 586870,
+          "removed": 109,
+          "reason": "started in the previous month"
+        },
+        {
+          "step": "Positive duration",
+          "rows_after": 586870,
+          "removed": 0,
+          "reason": "zero or negative duration"
+        },
+        {
+          "step": "Duration >= 1 min",
+          "rows_after": 586870,
+          "removed": 0,
+          "reason": "false starts"
+        },
+        {
+          "step": "Duration <= 60 min (ride times only)",
+          "rows_after": 575682,
+          "removed": 11188,
+          "reason": "leisure loops, unreturned or mis-docked bikes"
+        },
+        {
+          "step": "Both stations recorded (ride times only)",
+          "rows_after": 575349,
+          "removed": 333,
+          "reason": "dockless e-bike trips"
+        }
+      ]
+    },
+    "2025-10": {
+      "file": "202510-bluebikes-tripdata.csv",
+      "steps": [
+        {
+          "step": "Raw rows",
+          "rows_after": 513531,
+          "removed": 0,
+          "reason": ""
+        },
+        {
+          "step": "Parseable timestamps",
+          "rows_after": 513531,
+          "removed": 0,
+          "reason": "unparseable start/end"
+        },
+        {
+          "step": "Unique ride_id",
+          "rows_after": 513531,
+          "removed": 0,
+          "reason": "duplicate ride ids"
+        },
+        {
+          "step": "Known bike type",
+          "rows_after": 513531,
+          "removed": 0,
+          "reason": "not classic/electric"
+        },
+        {
+          "step": "Starts in this month",
+          "rows_after": 513474,
+          "removed": 57,
+          "reason": "started in the previous month"
+        },
+        {
+          "step": "Positive duration",
+          "rows_after": 513474,
+          "removed": 0,
+          "reason": "zero or negative duration"
+        },
+        {
+          "step": "Duration >= 1 min",
+          "rows_after": 513474,
+          "removed": 0,
+          "reason": "false starts"
+        },
+        {
+          "step": "Duration <= 60 min (ride times only)",
+          "rows_after": 504213,
+          "removed": 9261,
+          "reason": "leisure loops, unreturned or mis-docked bikes"
+        },
+        {
+          "step": "Both stations recorded (ride times only)",
+          "rows_after": 503837,
+          "removed": 376,
+          "reason": "dockless e-bike trips"
+        }
+      ]
+    },
+    "2025-11": {
+      "file": "202511-bluebikes-tripdata.csv",
+      "steps": [
+        {
+          "step": "Raw rows",
+          "rows_after": 344841,
+          "removed": 0,
+          "reason": ""
+        },
+        {
+          "step": "Parseable timestamps",
+          "rows_after": 344841,
+          "removed": 0,
+          "reason": "unparseable start/end"
+        },
+        {
+          "step": "Unique ride_id",
+          "rows_after": 344841,
+          "removed": 0,
+          "reason": "duplicate ride ids"
+        },
+        {
+          "step": "Known bike type",
+          "rows_after": 344841,
+          "removed": 0,
+          "reason": "not classic/electric"
+        },
+        {
+          "step": "Starts in this month",
+          "rows_after": 344721,
+          "removed": 120,
+          "reason": "started in the previous month"
+        },
+        {
+          "step": "Positive duration",
+          "rows_after": 344670,
+          "removed": 51,
+          "reason": "zero or negative duration"
+        },
+        {
+          "step": "Duration >= 1 min",
+          "rows_after": 344669,
+          "removed": 1,
+          "reason": "false starts"
+        },
+        {
+          "step": "Duration <= 60 min (ride times only)",
+          "rows_after": 340366,
+          "removed": 4303,
+          "reason": "leisure loops, unreturned or mis-docked bikes"
+        },
+        {
+          "step": "Both stations recorded (ride times only)",
+          "rows_after": 340071,
+          "removed": 295,
+          "reason": "dockless e-bike trips"
+        }
+      ]
+    },
+    "2025-12": {
+      "file": "202512-bluebikes-tripdata.csv",
+      "steps": [
+        {
+          "step": "Raw rows",
+          "rows_after": 187816,
+          "removed": 0,
+          "reason": ""
+        },
+        {
+          "step": "Parseable timestamps",
+          "rows_after": 187816,
+          "removed": 0,
+          "reason": "unparseable start/end"
+        },
+        {
+          "step": "Unique ride_id",
+          "rows_after": 187816,
+          "removed": 0,
+          "reason": "duplicate ride ids"
+        },
+        {
+          "step": "Known bike type",
+          "rows_after": 187816,
+          "removed": 0,
+          "reason": "not classic/electric"
+        },
+        {
+          "step": "Starts in this month",
+          "rows_after": 187799,
+          "removed": 17,
+          "reason": "started in the previous month"
+        },
+        {
+          "step": "Positive duration",
+          "rows_after": 187799,
+          "removed": 0,
+          "reason": "zero or negative duration"
+        },
+        {
+          "step": "Duration >= 1 min",
+          "rows_after": 187799,
+          "removed": 0,
+          "reason": "false starts"
+        },
+        {
+          "step": "Duration <= 60 min (ride times only)",
+          "rows_after": 186055,
+          "removed": 1744,
+          "reason": "leisure loops, unreturned or mis-docked bikes"
+        },
+        {
+          "step": "Both stations recorded (ride times only)",
+          "rows_after": 185877,
+          "removed": 178,
+          "reason": "dockless e-bike trips"
+        }
+      ]
+    },
+    "2026-01": {
+      "file": "202601-bluebikes-tripdata.csv",
+      "steps": [
+        {
+          "step": "Raw rows",
+          "rows_after": 152074,
+          "removed": 0,
+          "reason": ""
+        },
+        {
+          "step": "Parseable timestamps",
+          "rows_after": 152074,
+          "removed": 0,
+          "reason": "unparseable start/end"
+        },
+        {
+          "step": "Unique ride_id",
+          "rows_after": 152074,
+          "removed": 0,
+          "reason": "duplicate ride ids"
+        },
+        {
+          "step": "Known bike type",
+          "rows_after": 152074,
+          "removed": 0,
+          "reason": "not classic/electric"
+        },
+        {
+          "step": "Starts in this month",
+          "rows_after": 152044,
+          "removed": 30,
+          "reason": "started in the previous month"
+        },
+        {
+          "step": "Positive duration",
+          "rows_after": 152044,
+          "removed": 0,
+          "reason": "zero or negative duration"
+        },
+        {
+          "step": "Duration >= 1 min",
+          "rows_after": 152044,
+          "removed": 0,
+          "reason": "false starts"
+        },
+        {
+          "step": "Duration <= 60 min (ride times only)",
+          "rows_after": 150347,
+          "removed": 1697,
+          "reason": "leisure loops, unreturned or mis-docked bikes"
+        },
+        {
+          "step": "Both stations recorded (ride times only)",
+          "rows_after": 150086,
+          "removed": 261,
+          "reason": "dockless e-bike trips"
+        }
+      ]
+    },
+    "2026-02": {
+      "file": "202602-bluebikes-tripdata.csv",
+      "steps": [
+        {
+          "step": "Raw rows",
+          "rows_after": 136508,
+          "removed": 0,
+          "reason": ""
+        },
+        {
+          "step": "Parseable timestamps",
+          "rows_after": 136508,
+          "removed": 0,
+          "reason": "unparseable start/end"
+        },
+        {
+          "step": "Unique ride_id",
+          "rows_after": 136508,
+          "removed": 0,
+          "reason": "duplicate ride ids"
+        },
+        {
+          "step": "Known bike type",
+          "rows_after": 136508,
+          "removed": 0,
+          "reason": "not classic/electric"
+        },
+        {
+          "step": "Starts in this month",
+          "rows_after": 136471,
+          "removed": 37,
+          "reason": "started in the previous month"
+        },
+        {
+          "step": "Positive duration",
+          "rows_after": 136471,
+          "removed": 0,
+          "reason": "zero or negative duration"
+        },
+        {
+          "step": "Duration >= 1 min",
+          "rows_after": 136471,
+          "removed": 0,
+          "reason": "false starts"
+        },
+        {
+          "step": "Duration <= 60 min (ride times only)",
+          "rows_after": 135233,
+          "removed": 1238,
+          "reason": "leisure loops, unreturned or mis-docked bikes"
+        },
+        {
+          "step": "Both stations recorded (ride times only)",
+          "rows_after": 135051,
+          "removed": 182,
+          "reason": "dockless e-bike trips"
+        }
+      ]
+    },
+    "2026-03": {
+      "file": "202603-bluebikes-tripdata.csv",
+      "steps": [
+        {
+          "step": "Raw rows",
+          "rows_after": 253780,
+          "removed": 0,
+          "reason": ""
+        },
+        {
+          "step": "Parseable timestamps",
+          "rows_after": 253780,
+          "removed": 0,
+          "reason": "unparseable start/end"
+        },
+        {
+          "step": "Unique ride_id",
+          "rows_after": 253780,
+          "removed": 0,
+          "reason": "duplicate ride ids"
+        },
+        {
+          "step": "Known bike type",
+          "rows_after": 253780,
+          "removed": 0,
+          "reason": "not classic/electric"
+        },
+        {
+          "step": "Starts in this month",
+          "rows_after": 253745,
+          "removed": 35,
+          "reason": "started in the previous month"
+        },
+        {
+          "step": "Positive duration",
+          "rows_after": 253745,
+          "removed": 0,
+          "reason": "zero or negative duration"
+        },
+        {
+          "step": "Duration >= 1 min",
+          "rows_after": 253745,
+          "removed": 0,
+          "reason": "false starts"
+        },
+        {
+          "step": "Duration <= 60 min (ride times only)",
+          "rows_after": 250146,
+          "removed": 3599,
+          "reason": "leisure loops, unreturned or mis-docked bikes"
+        },
+        {
+          "step": "Both stations recorded (ride times only)",
+          "rows_after": 249924,
+          "removed": 222,
+          "reason": "dockless e-bike trips"
+        }
+      ]
+    },
+    "2026-04": {
+      "file": "202604-bluebikes-tripdata.csv",
+      "steps": [
+        {
+          "step": "Raw rows",
+          "rows_after": 368431,
+          "removed": 0,
+          "reason": ""
+        },
+        {
+          "step": "Parseable timestamps",
+          "rows_after": 368431,
+          "removed": 0,
+          "reason": "unparseable start/end"
+        },
+        {
+          "step": "Unique ride_id",
+          "rows_after": 368431,
+          "removed": 0,
+          "reason": "duplicate ride ids"
+        },
+        {
+          "step": "Known bike type",
+          "rows_after": 368431,
+          "removed": 0,
+          "reason": "not classic/electric"
+        },
+        {
+          "step": "Starts in this month",
+          "rows_after": 368431,
+          "removed": 0,
+          "reason": "started in the previous month"
+        },
+        {
+          "step": "Positive duration",
+          "rows_after": 368431,
+          "removed": 0,
+          "reason": "zero or negative duration"
+        },
+        {
+          "step": "Duration >= 1 min",
+          "rows_after": 368431,
+          "removed": 0,
+          "reason": "false starts"
+        },
+        {
+          "step": "Duration <= 60 min (ride times only)",
+          "rows_after": 361777,
+          "removed": 6654,
+          "reason": "leisure loops, unreturned or mis-docked bikes"
+        },
+        {
+          "step": "Both stations recorded (ride times only)",
+          "rows_after": 361463,
+          "removed": 314,
+          "reason": "dockless e-bike trips"
+        }
+      ]
+    },
+    "2026-05": {
+      "file": "202605-bluebikes-tripdata.csv",
+      "steps": [
+        {
+          "step": "Raw rows",
+          "rows_after": 432675,
+          "removed": 0,
+          "reason": ""
+        },
+        {
+          "step": "Parseable timestamps",
+          "rows_after": 432675,
+          "removed": 0,
+          "reason": "unparseable start/end"
+        },
+        {
+          "step": "Unique ride_id",
+          "rows_after": 432675,
+          "removed": 0,
+          "reason": "duplicate ride ids"
+        },
+        {
+          "step": "Known bike type",
+          "rows_after": 432675,
+          "removed": 0,
+          "reason": "not classic/electric"
+        },
+        {
+          "step": "Starts in this month",
+          "rows_after": 432594,
+          "removed": 81,
+          "reason": "started in the previous month"
+        },
+        {
+          "step": "Positive duration",
+          "rows_after": 432594,
+          "removed": 0,
+          "reason": "zero or negative duration"
+        },
+        {
+          "step": "Duration >= 1 min",
+          "rows_after": 432594,
+          "removed": 0,
+          "reason": "false starts"
+        },
+        {
+          "step": "Duration <= 60 min (ride times only)",
+          "rows_after": 423667,
+          "removed": 8927,
+          "reason": "leisure loops, unreturned or mis-docked bikes"
+        },
+        {
+          "step": "Both stations recorded (ride times only)",
+          "rows_after": 423332,
+          "removed": 335,
+          "reason": "dockless e-bike trips"
+        }
+      ]
+    }
+  },
+  "stations_in_list": 613,
+  "station_match": {
+    "exact name": 594,
+    "unmatched": 15,
+    "nearest coords": 8,
+    "normalised name": 8
+  }
+}

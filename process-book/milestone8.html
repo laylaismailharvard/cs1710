@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Milestone 8 | Prototype V1</title>
+<style>
+  @page { size: letter; margin: 0.75in; }
+  body { font: 11pt/1.45 "Times New Roman", Times, serif; color: #111; max-width: 7in; margin: 0 auto; }
+  h1 { font-size: 20pt; margin: 0 0 .2em; }
+  h2 { font-size: 14pt; margin: 1.4em 0 .4em; border-bottom: 1px solid #bbb; padding-bottom: 2px; }
+  h3 { font-size: 12pt; margin: 1.1em 0 .3em; }
+  p, li { margin: .3em 0; }
+  table { border-collapse: collapse; width: 100%; font-size: 9.5pt; margin: .5em 0 .8em; }
+  th, td { border: 1px solid #999; padding: 3px 6px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  td.n, th.n { text-align: right; white-space: nowrap; }
+  tr.tot td { font-weight: bold; background: #f4f4f4; }
+  code { font-family: Menlo, Consolas, monospace; font-size: 8.8pt; }
+  figure { margin: .8em 0 1em; page-break-inside: avoid; }
+  figure img { width: 100%; border: 1px solid #ddd; }
+  figcaption { font-size: 9.5pt; color: #333; margin-top: .25em; }
+  .note { font-size: 9.5pt; background: #f5f5f5; padding: 6px 8px; border-left: 3px solid #a51c30; }
+  .todo { background: #fff3c4; padding: 0 3px; }
+  .pb { page-break-before: always; }
+  .small { font-size: 9.5pt; }
+  .ok { color: #006300; font-weight: bold; }
+</style>
+</head>
+<body>
+
+<h1>Milestone 8 | Prototype V1</h1>
+<p><em>Bike or Walk? Should I grab a Bluebike now, and will my dock have bikes?</em><br>
+Website: <code>bluebikes-m8/index.html</code>. To run it: <code>cd bluebikes-m8 &amp;&amp; python3 -m http.server 8000</code>, then open <code>http://localhost:8000</code>.</p>
+
+<h2>1. Team members</h2>
+<table>
+  <tr><th style="width:24%">Member</th><th>Work on this prototype</th></tr>
+  <tr><td>Amya Walters</td><td><span class="todo">[Amya: describe your Milestone 8 work, or remove your name if you did not work on this submission.]</span></td></tr>
+  <tr><td>Wesley Ekes</td><td>Gathered the five monthly trip files and the station list, directed the build with AI assistance (Section 10), and reviewed the pipeline, website and this write-up. <span class="todo">[Wesley: confirm or edit.]</span></td></tr>
+  <tr><td>Layla Ismail</td><td><span class="todo">[Layla: describe your Milestone 8 work, or remove your name if you did not work on this submission.]</span></td></tr>
+</table>
+<p class="small">The assignment asks us to list only students who actively worked on this submission, so each member fills in their own row before we submit.</p>
+
+<h2>2. Data pipeline</h2>
+<h3>Sources (the same data as Milestone 7)</h3>
+<ul>
+  <li><strong>Bluebikes trip history</strong> (bluebikes.com/system-data), five monthly files: <code>202512</code>, <code>202605</code>, <code>202606</code>, <code>202607</code>, <code>202608</code>. One row per trip with ride_id, rideable_type (classic/electric), started_at, ended_at, start/end station name and ID, start/end coordinates and member_casual.</li>
+  <li><strong>Bluebikes station list, updated 08.21.26</strong>: 613 stations with name, coordinates, municipality, number of docks and the pre-2023 numeric station ID.</li>
+</ul>
+<p>We also downloaded November 2025 and April 2026 but left them out so the prototype uses exactly the months in Milestone 7.</p>
+
+<h3>Steps (<code>scripts/clean_bluebikes.py</code>, Python + pandas, about 10 seconds)</h3>
+<ol>
+  <li><strong>Load</strong> each monthly zip directly (some zips contain extra <code>__MACOSX</code> files, which are skipped) and check that all 13 expected columns are present and coordinates are numeric.</li>
+  <li><strong>Clean</strong>: drop unparseable timestamps, duplicate ride IDs, unknown bike types, trips that started in the previous month (each file includes a few), zero/negative durations and rides under 1 minute. Everything left is a <em>valid trip</em>: a bike that really left one dock and entered another.</li>
+  <li><strong>Departures and arrivals</strong> use all valid trips. A departure is counted at the start station in the start hour, an arrival at the end station in the end hour, and weekdays are Monday–Friday. We tested these rules against Milestone 7's May chart and they reproduce all 12 stations exactly (Section 3), so we kept them.</li>
+  <li><strong>Ride times</strong> use only rides of 1–60 minutes (Milestone 7's cap) with both stations recorded. Longer rides are leisure loops or bikes not returned properly, not campus trips.</li>
+  <li><strong>Station matching.</strong> Trip files use new IDs (e.g. <code>M32018</code>), while the station list has only the old numeric IDs and 186 stations have none, so IDs cannot be joined. We match by exact name (603 of 634 names), normalised name (11), or coordinates within 75 m (6); 14 temporary or new docks are not in the list. All 12 Harvard stations match by exact name and are 25–548 m from the landmark they stand for.</li>
+  <li><strong>Outputs</strong> for D3 (<code>data/processed/</code>):
+    <ul>
+      <li><code>station_hourly.csv</code>: departures and arrivals per station × month × weekday/weekend × hour × bike type, plus an “all months” total.</li>
+      <li><code>route_times.csv</code>: rides, median and middle-50% ride time for every pair of Harvard stations, by month and bike type, with straight-line distance.</li>
+      <li><code>monthly_summary.csv</code>, <code>harvard_stations.csv</code>, <code>summary.json</code> (the full cleaning log) and <code>station_match_report.csv</code>.</li>
+    </ul></li>
+</ol>
+
+<h3>Before and after cleaning</h3>
+<table>
+  <tr><th>Month</th><th class="n">Raw rows</th><th class="n">Started previous month</th><th class="n">Valid trips</th><th class="n">&gt; 60 min*</th><th class="n">No station*</th><th class="n">Ride-time trips</th><th class="n">Harvard-area trips</th></tr>
+  <tr><td>Dec 2025</td><td class="n">187,816</td><td class="n">17</td><td class="n">187,799</td><td class="n">1,744</td><td class="n">178</td><td class="n">185,877</td><td class="n">14,160</td></tr>
+  <tr><td>May 2026</td><td class="n">432,675</td><td class="n">81</td><td class="n">432,594</td><td class="n">8,927</td><td class="n">335</td><td class="n">423,332</td><td class="n">35,287</td></tr>
+  <tr><td>Jun 2026</td><td class="n">515,776</td><td class="n">43</td><td class="n">515,733</td><td class="n">12,108</td><td class="n">375</td><td class="n">503,250</td><td class="n">38,287</td></tr>
+  <tr><td>Jul 2026</td><td class="n">530,297</td><td class="n">87</td><td class="n">530,210</td><td class="n">12,429</td><td class="n">416</td><td class="n">517,365</td><td class="n">42,620</td></tr>
+  <tr><td>Aug 2026</td><td class="n">582,663</td><td class="n">162</td><td class="n">582,501</td><td class="n">13,049</td><td class="n">710</td><td class="n">568,742</td><td class="n">43,530</td></tr>
+  <tr class="tot"><td>Total</td><td class="n">2,249,227</td><td class="n">390</td><td class="n">2,248,837</td><td class="n">48,257</td><td class="n">2,014</td><td class="n">2,198,566</td><td class="n">173,884</td></tr>
+</table>
+<p class="small">* removed for ride times only. No rows failed the timestamp, duplicate, bike-type or duration checks. “Harvard-area trips” start <em>or</em> end at one of the 12 stations (7.7% of all valid trips); 19,048 rides go between two different Harvard stations.</p>
+
+<h2>3. Checking the pipeline against Milestone 7</h2>
+<p><code>scripts/verify_numbers.py</code> recomputes figures from the raw zips with separate code and compares the processed data with numbers printed in Milestone 7. <span class="ok">28 of 28 checks pass</span>, including:</p>
+<table>
+  <tr><th>Milestone 7 figure</th><th class="n">Milestone 7</th><th class="n">Prototype V1</th></tr>
+  <tr><td>May weekday 6–10 am net flow, all 12 stations (e.g. Harvard Sq Mass Ave, Peabody Terrace)</td><td class="n">+12.3, −10.2 …</td><td class="n">+12.3, −10.2 … (all 12 equal)</td></tr>
+  <tr><td>Trips at our stations, December / August</td><td class="n">14,160 / 43,530</td><td class="n">14,160 / 43,530</td></tr>
+  <tr><td>Quad → River Houses, classic / e-bike median (rides)</td><td class="n">8.0 (253) / 6.2 (44)</td><td class="n">8.0 (253) / 6.2 (44)</td></tr>
+  <tr><td>Quad → Oxford St, any bike</td><td class="n">5.5 min, 136 rides</td><td class="n">5.5 min, 136 rides</td></tr>
+  <tr><td>Quad dock, running total by 8 am / 10 am (May weekday)</td><td class="n">−0.8 / −3.6</td><td class="n">−0.8 / −3.6</td></tr>
+  <tr><td>Rides starting at our stations, weekday 8 am / 5 pm hour; weekend 3 pm</td><td class="n">39 / 66; 52</td><td class="n">39 / 66; 52 (five months pooled)</td></tr>
+  <tr><td>Members / e-bike share, December</td><td class="n">82% / 32%</td><td class="n">82% / 32%</td></tr>
+</table>
+<p><strong>Differences we could not fully explain.</strong> (1) Milestone 7 reports 173,901 trips in total; we get 173,884 after removing trips that started in the previous month (173,905 before removing them), a 0.01% difference. (2) Milestone 7 says the “Yard, labs and SEC stations are up 46 by 2 pm” on May weekdays. Our running total for all eight academic docks is +90.3 (Yard &amp; Square +67.2, SEC &amp; Allston +17.2). The 46 probably used a subset of stations we cannot identify, so the website uses our recomputed number.</p>
+
+<div class="pb"></div>
+<h2>4. The two functional D3 visualizations</h2>
+<p>Both load the processed CSVs with <code>d3.csv</code> and draw every mark with D3 v7. A shared control bar (from Milestone 6) sets month, weekday/weekend, bike type and hour window for both. Every number in the page text is computed from the same files.</p>
+
+<h3>Visualization 1: When stations drain or fill (sketch L3/W5)</h3>
+<p>Combines Milestone 7's rising insights A (“who loses, who gains”) and B (“the day as a tide”).</p>
+<figure><img src="img/02-drain-all-months.png"><figcaption>All five months, weekday, 6–10 am. Top: running total of bikes gained since 5 am at the residential vs. academic docks; the gray band is the brushed window. Below: departures (orange) and arrivals (blue) per day, and net flow as diverging bars. “R” = residential dock; the outlined row is “my station”.</figcaption></figure>
+<ul>
+  <li><strong>Interactions:</strong> drag on the tide chart to choose any window (snaps to whole hours) or pick a preset (6–10 am, Milestone 6's morning/midday/afternoon/evening, 4–8 pm); change month, day and bike type; hover a row for exact values; click a row to make it “my station” in Visualization 2 (linked selection).</li>
+  <li><strong>What it shows:</strong> over all five months, between 6 and 10 am on weekdays the residential docks lose 27.6 bikes per day combined and the academic docks gain 59.8. The residential running total bottoms out around noon and recovers in the evening.</li>
+</ul>
+<figure><img src="img/03-drain-may-matches-m7.png"><figcaption>Set to May 2026: the bars equal Milestone 7's chart exactly.</figcaption></figure>
+<figure><img src="img/04-drain-tooltip.png"><figcaption>Tooltip with station full name, zone, docks, departures and arrivals per day, and totals.</figcaption></figure>
+<figure><img src="img/05-drain-afternoon-brush.png"><figcaption>Brushed to 2–6 pm: the flow reverses.</figcaption></figure>
+
+<h3>Visualization 2: Ride time from my station (sketch A5/W2)</h3>
+<p>The Milestone 6 “Dock Check” rings, now on real data, covering Milestone 7's rising insights C (“the near docks fill first”) and D (e-bikes).</p>
+<figure><img src="img/07-rings-pinned-tooltip.png"><figcaption>My station = Radcliffe Quad. Each dock sits in its real compass direction at its median ride time (rings at 5, 10, 15 min, square-root spacing, thicker when closer). Color = filling / balanced / draining in the window (±1 bike/hr, Milestone 6 thresholds). The panel compares classic and e-bike medians on the same routes; the readout below is the Milestone 6 bottom bar.</figcaption></figure>
+<ul>
+  <li><strong>Interactions:</strong> choose “My station” (or click a row in Visualization 1); hover a dock for any-bike, classic and e-bike medians with ride counts; click to pin it in the readout, which states whether your dock is draining and whether the destination is filling around arrival. Month, day, bike type and window all update the rings.</li>
+  <li><strong>Layout decision:</strong> from the Quad nearly every dock lies to the south, so dots crowd together. A small force layout keeps each dot on its ride-time ring and only nudges its direction, and labels sit in columns with leader lines (Milestone 6 also spread directions so labels don't overlap).</li>
+  <li><strong>Fair e-bike comparison:</strong> only routes with at least 10 rides on <em>each</em> bike type and docks at least 300 m apart. Across all five months the e-bike is faster on 89 of 94 such routes, saving a median 1.5 minutes.</li>
+  <li><strong>Data limits shown, not hidden:</strong> docks with fewer than 5 rides for the chosen filters are left off the rings and listed underneath.</li>
+</ul>
+<figure><img src="img/08-rings-kennedy-afternoon.png"><figcaption>My station = Kennedy School, 4–8 pm: the colors flip, because the academic docks now lose bikes.</figcaption></figure>
+
+<div class="pb"></div>
+<h2>5. Updated designs for three more visualizations (not yet implemented)</h2>
+<p>All three come from our Milestone 5 sketches. The mockups show the encoding with illustrative shapes, not data; the website shows them in a “Coming next” section.</p>
+<figure><img src="mockups/pulse-glyph.svg"><figcaption>A. Station Pulse Glyph (W1): our novel view.</figcaption></figure>
+<p><strong>A. Station Pulse Glyph (W1): novel view.</strong> Question Q1: <em>will there be a bike when I leave?</em> Milestone 6 drew one hour per glyph (spokes = departures, fill = net flow). The update puts a whole day on a 24-hour clock (midnight top, 6 am right): an outward wedge per hour for arrivals, an inward wedge for departures, so a draining dock looks hollowed out in the morning. The center keeps the W1 fill legend (draining / balanced / filling) for the selected window; hours outside the window fade. All 12 glyphs share one square-root scale. Data: <code>station_hourly.csv</code>, already processed. Planned interactions: shared window and filters; click a glyph to make it “my station”.</p>
+<figure><img src="mockups/semester-waveform.svg"><figcaption>B. Semester Waveform (W4).</figcaption></figure>
+<p><strong>B. Semester Waveform (W4).</strong> Question Q4: <em>how does the academic calendar shape Bluebike riding?</em> One wave per zone (Quad, Yard &amp; Square, River, SEC &amp; Allston) across the academic year; wave height = rides per day, so quiet periods look flat, as in the W4 legend. Shaded bands mark move-in, midterms, reading period, finals, winter break and summer. Data needed: monthly trip files for a full fall and spring term (we already have November 2025 and April 2026) and a hand-built Harvard calendar CSV from the Registrar.</p>
+<figure><img src="mockups/bike-vs-shuttle.svg"><figcaption>C. Bike vs. Shuttle (A3/W3).</figcaption></figure>
+<p><strong>C. Bike vs. Shuttle (A3/W3).</strong> Question Q5: <em>is a Bluebike faster than waiting for the shuttle?</em> One clock face per trip (Quad → Yard, Quad → SEC, River → SEC, Yard → Quad): the long hand is the median bike ride (from <code>route_times.csv</code>), the short hand is shuttle wait plus ride, and the face is shaded when the bike is faster, following the A3 sketch. Data needed: Harvard shuttle schedules, which we still have to collect (noted in Milestone 6).</p>
+
+<h2>6. Website structure</h2>
+<figure><img src="img/01-hook.png"><figcaption>Hook: the Milestone 7 “empty dock at 8:50 am” moment, with headline numbers computed from the data.</figcaption></figure>
+<ul>
+  <li><strong>Sections</strong> follow the Milestone 7 storyboard: Hook → Who loses, who gains (Vis 1) → The near docks fill first + e-bikes (Vis 2) → Seasons (the pattern in every month) → Coming next (three drafts) → So what (solutions, limitations, data and methods).</li>
+  <li><strong>Code:</strong> plain HTML/CSS/JavaScript with D3 v7.9.0 stored locally in <code>lib/</code>; one class per chart (<code>js/netflow.js</code>, <code>js/rings.js</code>); <code>js/state.js</code> holds the shared filters and a <code>d3.dispatch</code> event; <code>js/main.js</code> loads data and writes the text.</li>
+  <li><strong>Design:</strong> orange = draining / departures and blue = filling / arrivals, as in Milestones 6–7; violet = classic and green = electric. Both pairs were checked for color-blind safety. Harvard crimson is used only for page chrome and the selected station. The layout works down to phone width (tested at 375 px).</li>
+</ul>
+<figure><img src="img/09-seasons.png"><figcaption>Seasons: residential docks lose bikes and academic docks gain them 6–10 am in every month.</figcaption></figure>
+
+<h2>7. Innovative view</h2>
+<p>Our innovative view is the <strong>Station Pulse Glyph</strong> (Section 5A), a design draft for this milestone. Visualization 2's rings, which place docks by true direction at a distance set by ride time, are a second non-standard encoding that is already working.</p>
+
+<h2>8. Storytelling</h2>
+<p>The main message is unchanged from Milestone 7: <em>every weekday morning Bluebikes flow one way, out of the Houses and into the Yard, the Square and Allston, so the later you leave the less likely your dock has a bike, and those bikes don't come back until evening.</em> The prototype supports it in order: the hook sets up the empty dock; Visualization 1 shows who loses and gains and how the day plays out; Visualization 2 turns that into a choice (which dock, and is it worth an e-bike); the seasons table shows the pattern is not a one-month accident; the solution section gives data-backed advice.</p>
+<figure><img src="img/11-solution.png" style="width:75%"><figcaption>“So what”: each takeaway's numbers are computed from the data.</figcaption></figure>
+
+<h2>9. Challenges, limitations and next steps</h2>
+<ul>
+  <li><strong>Station IDs</strong> do not match between the trip files and the station list, so we match by name and coordinates and report every match.</li>
+  <li><strong>No live inventory.</strong> Net flow is not the number of bikes in a dock, and truck rebalancing is not in the data. Next: record the GBFS real-time feed for a few weeks.</li>
+  <li><strong>Months.</strong> Three of our five months are summer. Next: add the full fall and spring terms for the Semester Waveform.</li>
+  <li><strong>Riders are anonymous</strong>; Peabody Terrace and Soldiers Field Park mostly serve graduate housing. Weekdays include holidays, as in Milestone 7.</li>
+  <li><strong>Crowded rings</strong> from stations on the edge of campus (Quad, Soldiers Field Park) needed the force layout and label columns.</li>
+  <li><strong>Next steps:</strong> implement the Pulse Glyph and link it to both charts; collect shuttle schedules and the academic calendar; run a short test with students.</li>
+</ul>
+
+<h2>10. AI assistance</h2>
+<p>We used <strong>Claude (Anthropic) through Claude Code</strong>. Wesley gave it our process book (Milestones 1–7), the trip files and station list, and the Milestone 8 requirements. Before building, it proposed which visualizations to build and draft, and Wesley approved the plan.</p>
+<p><strong>What it did:</strong> found that the folder first contained the wrong months (November and April instead of December and August) and flagged it; wrote the cleaning pipeline and the verification script; tested which counting rules reproduce our Milestone 7 numbers; wrote the website and both D3 charts; drew the three mockups; tested filters, brushing, tooltips, linking and phone layout in a browser; took the screenshots; and drafted this section and the README.</p>
+<p><strong>Problems found and fixed during the build:</strong> overlapping labels on the rings (fixed with a force layout and label columns); labels drawn on top of each other on the tide chart; a negative ring radius on narrow screens; text that did not match a mockup.</p>
+<p><strong>Team review:</strong> <span class="todo">[Team: describe what you checked or changed before submitting.]</span> No data was typed in by hand or invented; every chart and number comes from the Bluebikes files through the scripts above.</p>
+
+</body>
+</html>

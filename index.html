@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bike or Shuttle? Bluebikes at Harvard</title>
+  <meta name="description" content="CS1710 final project: every weekday morning Bluebikes drain out of the Harvard Houses and fill up near the Yard. Should you bike, take the shuttle, or walk?">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=2026-11-30i">
+  <script>document.documentElement.classList.add("js");</script>
+</head>
+<body>
+
+<!-- Shared control bar (Milestone 6): every chart reads the same months, day, bike and hour window -->
+<nav class="topbar" aria-label="Story navigation and shared filters">
+  <div class="topbar-inner">
+    <a class="brand" href="#title">Bike or Shuttle?</a>
+    <ul class="toc">
+      <li><a href="#drain">Docks</a></li>
+      <li><a href="#plan">Plan a Ride</a></li>
+      <li><a href="#shuttle">Bike or Shuttle</a></li>
+      <li><a href="#solution">Takeaways</a></li>
+    </ul>
+    <div class="filters" id="filters">
+      <span class="filter-scope" id="filter-scope"><span class="unlocked-text">Filters for <strong>every chart</strong>:</span><span class="locked-text">Filters unlock after the first walkthrough</span></span>
+      <select id="month-select" aria-label="Months">
+        <option value="all">Whole academic year</option>
+        <option value="2025-08">August 2025</option>
+        <option value="2025-09">September 2025</option>
+        <option value="2025-10">October 2025</option>
+        <option value="2025-11">November 2025</option>
+        <option value="2025-12">December 2025</option>
+        <option value="2026-01">January 2026</option>
+        <option value="2026-02">February 2026</option>
+        <option value="2026-03">March 2026</option>
+        <option value="2026-04">April 2026</option>
+        <option value="2026-05">May 2026</option>
+      </select>
+      <div class="seg" role="group" aria-label="Day type">
+        <button data-day="weekday" class="on">Weekday</button>
+        <button data-day="weekend">Weekend</button>
+      </div>
+      <div class="seg" role="group" aria-label="Bike type">
+        <button data-bike="all" class="on">Any bike</button>
+        <button data-bike="classic_bike">Classic</button>
+        <button data-bike="electric_bike">E-bike</button>
+      </div>
+      <select id="window-select" aria-label="Time of day">
+        <option value="6-10" selected>Morning, 6–10 am</option>
+        <option value="10-14">Midday, 10 am–2 pm</option>
+        <option value="14-18">Afternoon, 2–6 pm</option>
+        <option value="18-23">Evening, 6–11 pm</option>
+        <option value="custom" hidden>Hours you dragged</option>
+      </select>
+    </div>
+  </div>
+</nav>
+
+<!-- TITLE SLIDE -->
+<section class="title-slide" id="title">
+  <p class="eyebrow">CS1710 · Fall 2026 · Final project</p>
+  <h1 class="title-main">Bike or Shuttle?</h1>
+  <p class="title-sub">When is a Bluebike your fastest way to class at Harvard? Every trip at the 12 docks nearest the Houses, the Yard and the SEC, August 2025–May 2026.</p>
+  <p class="title-team">Amya Walters · Wesley Ekes · Layla Ismail</p>
+  <a class="scroll-cue" href="#hook" aria-label="Scroll to start">Start <span aria-hidden="true">↓</span></a>
+</section>
+
+<!-- HOOK -->
+<header class="hero" id="hook">
+  <div class="hero-screen">
+    <p class="eyebrow">CS1710 · Bluebikes trips, 2025–26 academic year (August 2025–May 2026)</p>
+    <h1>Picture it: 8:50 am, class at 9, and your dock is empty.</h1>
+    <a class="scroll-cue" href="#intro" aria-label="Scroll to start the story">Scroll <span aria-hidden="true">↓</span></a>
+  </div>
+  <div class="hero-more" id="intro">
+    <p class="lede reveal">
+      Every weekday morning, Bluebikes flow out of the Houses and into the Yard, the Square and Allston.
+      We followed every trip at the 12 docks closest to the River Houses, the Quad, the Yard and the SEC to answer one
+      question: <strong>When is a Bluebike your best way to class?</strong>
+    </p>
+    <div id="load-error" aria-live="polite"></div>
+  </div>
+</header>
+
+<main>
+
+<!-- 1 · DOCKS ============================================================ -->
+<section class="chapter" id="drain">
+  <header class="chapter-head reveal">
+    <p class="kicker">1 · Docks</p>
+    <h2>Every weekday morning, the House docks empty out</h2>
+    <p class="chapter-dek">Scroll at your own pace: the map and the line chart change with each card along the bottom.</p>
+  </header>
+
+  <div class="story" id="story-docks" data-step-vh="120">
+    <div class="story-sticky">
+      <div class="story-stage stage-docks" id="viz-drain">
+        <div class="docks-main">
+          <div class="layer is-on" data-layer="map">
+            <div id="map-chart" class="chart"></div>
+          </div>
+          <div class="layer" data-layer="bars">
+            <h3 class="layer-title">Every dock, ranked by net change per day</h3>
+            <div class="legend legend-bars">
+              <div id="bars-net-key"></div>
+              <span><i class="tag res">R</i>Residential</span>
+            </div>
+            <div class="chart-tools"><button class="ghost" id="toggle-zero" type="button">Show all 12 docks</button>
+              <span class="small" id="hidden-note"></span></div>
+            <div id="drain-chart" class="chart"></div>
+          </div>
+        </div>
+        <aside class="docks-side">
+          <h3>When and where docks drain or fill</h3>
+          <div class="legend">
+            <span><i class="line ink"></i>Residential docks (4)</span>
+            <span><i class="line muted"></i>Academic docks (8)</span>
+          </div>
+          <p class="drag-hint"><span aria-hidden="true">↔</span> Drag across the line chart to choose the hours. Every chart follows.</p>
+          <div id="tide-chart" class="strip"></div>
+          <div class="map-key" id="map-key">
+            <p class="key-title">Reading the map</p>
+            <div id="map-net-key"></div>
+            <div id="size-key"></div>
+            <p class="small">The number after each name is the <strong>net change</strong>: bikes arriving minus bikes leaving, per day, in the selected hours.</p>
+          </div>
+          <p class="chart-takeaway" id="tk-drain" aria-live="polite"></p>
+        </aside>
+      </div>
+      <div class="story-rail"></div>
+    </div>
+  </div>
+  <p class="caveat">Draining and filling are averages from past trips (a net change of at least 1 bike per hour), not live counts.
+    Bluebikes also moves bikes by truck, which trip records don’t show, so a draining dock isn’t necessarily empty.
+    Dock positions are to scale; streets, river and parks © <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap contributors</a>.</p>
+
+  <div class="story" id="story-glyphs" data-step-vh="105">
+    <div class="story-sticky">
+      <div class="story-stage stage-glyphs" id="viz-glyph">
+        <div class="layer is-on" data-layer="key">
+          <div class="key-hero">
+            <p class="kicker">Our novel view</p>
+            <h3 class="layer-title">The Station Pulse Glyph: one dock’s whole day on a clock</h3>
+            <div class="glyph-key big" id="glyph-key-intro"></div>
+          </div>
+        </div>
+        <div class="layer" data-layer="quad">
+          <h3 class="layer-title">Start with one dock: Radcliffe Quad</h3>
+          <div id="glyph-feature" data-reveal="1"></div>
+          <p class="chart-takeaway callout" id="tk-quad" aria-live="polite"></p>
+        </div>
+        <div class="layer" data-layer="grid">
+          <h3 class="layer-title">All 12 docks, on the same scale</h3>
+          <p class="drag-hint glyph-hint">Tip: double-click (or double-tap) any dock to compare its weekday and weekend.</p>
+          <div class="glyph-layout">
+            <div class="glyph-key" id="glyph-key"></div>
+            <div class="glyph-grid" id="glyph-grid"></div>
+            <div class="pair-view">
+              <button type="button" class="ghost back-to-grid" data-gmode="grid">← Back to all 12 docks</button>
+              <h4 class="pair-title">Weekday vs. weekend at <span id="weekpair-name">Radcliffe Quad</span></h4>
+              <p class="sub">Same dock, same scale. To see another dock, go back to all 12 and double-click it.</p>
+              <div class="weekpair" id="weekpair"></div>
+              <p class="chart-takeaway" id="tk-weekpair" aria-live="polite"></p>
+            </div>
+          </div>
+          <p class="chart-takeaway" id="tk-glyph" aria-live="polite"></p>
+        </div>
+      </div>
+      <div class="story-rail"></div>
+    </div>
+  </div>
+
+  <p class="transition reveal">So the House docks lose bikes all morning. Where can you ride, and how long will it take?</p>
+</section>
+
+<!-- 2 · PLAN A RIDE ======================================================= -->
+<section class="chapter" id="plan">
+  <header class="chapter-head reveal">
+    <p class="kicker">2 · Plan a ride</p>
+    <h2>How long is the ride, and is your destination usually filling up?</h2>
+  </header>
+
+  <div class="story" id="story-plan" data-step-vh="105">
+    <div class="story-sticky">
+      <div class="story-stage stage-plan" id="viz-plan" data-reveal="start">
+        <div class="plan-top">
+          <div class="controls route-controls" id="route-controls">
+            <label>Start <select id="origin-select"></select></label>
+            <span aria-hidden="true">→</span>
+            <label>Destination <select id="dest-select"></select></label>
+          </div>
+          <div class="legend">
+            <span><i class="dot fill"></i>Usually filling</span>
+            <span><i class="dot neutral"></i>Balanced</span>
+            <span><i class="dot drain"></i>Usually draining</span>
+            <span><i class="dot start"></i>Start</span>
+            <span><i class="ring-key"></i>Destination</span>
+          </div>
+        </div>
+        <div class="plan-layout">
+          <div class="ring-wrap">
+            <h4>Ride time from your start dock</h4>
+            <div id="ring-chart" class="chart"></div>
+          </div>
+          <div class="plan-side">
+          <div class="overview" id="route-overview" aria-live="polite"></div>
+          <div class="side compare-wrap">
+            <h4>Classic vs. e-bike, same routes</h4>
+            <div class="legend"><span><i class="dot classic"></i>Classic</span><span><i class="dot electric"></i>E-bike</span></div>
+            <div id="compare-chart" class="chart"></div>
+          </div>
+          </div>
+        </div>
+        <p class="chart-takeaway" id="tk-plan" aria-live="polite"></p>
+      </div>
+      <div class="story-rail"></div>
+    </div>
+  </div>
+  <p class="caveat">Rings place each dock in its real direction at its median ride time. “Filling” and “draining” are averages
+    from past trips in the selected months and time window, not live availability. Bike types are compared only on routes
+    with at least 10 rides on each.</p>
+
+  <p class="transition big-transition reveal">A bike is quick once you have one. But is it faster than waiting for the shuttle, or just walking?</p>
+</section>
+
+<!-- 3 · BIKE OR SHUTTLE =================================================== -->
+<section class="chapter" id="shuttle">
+  <header class="chapter-head reveal">
+    <p class="kicker">3 · Bike or shuttle</p>
+    <h2>Bike or shuttle?</h2>
+  </header>
+
+  <div class="story" id="story-shuttle" data-step-vh="100">
+    <div class="story-sticky">
+      <div class="story-stage stage-shuttle" id="viz-shuttle" data-reveal="1">
+        <div class="trip-controls">
+          <label>From <select id="trip-from"></select></label>
+          <span aria-hidden="true">→</span>
+          <label>To <select id="trip-to"></select></label>
+          <span class="small trip-when" id="trip-when"></span>
+        </div>
+        <div class="shuttle-layout">
+          <div class="featured">
+            <h3 class="trip-heading" id="trip-heading"></h3>
+            <div id="trip-clocks"></div>
+            <p class="trip-sentence" id="trip-sentence" aria-live="polite"></p>
+            <div class="legend">
+              <span><i class="sk bike"></i>Bluebike ride (median)</span>
+              <span><i class="sk wait"></i>Shuttle: average wait</span>
+              <span><i class="sk ride"></i>Shuttle: scheduled ride</span>
+              <span><i class="sk walk"></i>Walk (estimated)</span>
+            </div>
+          </div>
+          <div class="all-trips">
+            <h4>All five scheduled shuttle trips</h4>
+            <p class="small">Minutes, door to door between the docks or stops. Click a trip to compare it on the left.</p>
+            <div id="trip-bars"></div>
+            <p class="chart-takeaway" id="shuttle-readout" aria-live="polite"></p>
+          </div>
+        </div>
+      </div>
+      <div class="story-rail"></div>
+    </div>
+  </div>
+  <p class="caveat">Shuttle times are Harvard’s schedules, not measured trips: frequencies from Harvard Transportation’s shuttle page,
+    ride times from its August 2025 printable timetable and its fall 2026 schedule data (via RideSchedules.com); “≈” means the arrival time had to be inferred.
+    The average wait is half the time between shuttles. Neither side includes walking to the stop or dock, or the chance that a dock is empty.
+    Walking times are estimates, not measured: the straight-line distance between the two docks × 1.3 for street detours, at 5 km/h (about 12 minutes per km).</p>
+</section>
+
+<!-- TAKEAWAYS ============================================================= -->
+<section class="chapter finale" id="solution">
+  <header class="finale-head reveal">
+    <p class="kicker">Takeaways</p>
+    <h2>So: bike or shuttle?</h2>
+    <p class="chapter-dek">Two things to remember.</p>
+  </header>
+
+  <div class="story" id="story-takeaways" data-step-vh="100">
+    <div class="story-sticky">
+      <div class="story-stage stage-final">
+        <div class="final-map"><div id="final-map" class="chart"></div></div>
+        <aside class="final-side" aria-live="polite">
+          <p class="final-kicker" id="final-kicker"></p>
+          <p class="final-stat" id="final-stat"></p>
+          <p class="final-sub" id="final-sub"></p>
+          <div class="final-times" id="final-times"></div>
+        </aside>
+      </div>
+      <div class="story-rail"></div>
+    </div>
+  </div>
+
+  <p class="final-line reveal" id="closing"></p>
+
+  <details class="methods">
+    <summary>Does it hold every month? Data, methods and limitations</summary>
+    <div class="prose">
+      <p id="seasons-readout"></p>
+    </div>
+    <div class="table-wrap wide"><table class="cleaning" id="season-table"></table></div>
+    <div class="prose">
+      <h3>Limitations</h3>
+      <ul>
+        <li><strong>No live availability.</strong> Trip history counts bikes leaving and arriving, not bikes in a dock, and
+          leaves out Bluebikes’ truck rebalancing. The real-time GBFS feed would fill this gap.</li>
+        <li><strong>One academic year.</strong> August 2025 (move-in) through May 2026 (Commencement). August includes the last
+          weeks of summer.</li>
+        <li><strong>Riders are anonymous.</strong> Docks near Harvard stand in for Harvard students; Peabody Terrace and
+          Soldiers Field Park mainly serve graduate housing.</li>
+        <li><strong>Weekdays include holidays and breaks</strong> (Thanksgiving, winter break, spring break), when fewer students are on
+          campus, so weekday averages are a little lower than a typical class day.</li>
+        <li><strong>Straight-line distance</strong> between docks, not street distance. Walking times are estimated from it, and shuttle times come from Harvard’s schedules rather than measured trips.</li>
+      </ul>
+      <h3 id="methods">Data and methods</h3>
+      <p>Source: <a href="https://bluebikes.com/system-data" target="_blank" rel="noopener">Bluebikes System Data</a>,
+        monthly trip histories <code>202508</code>–<code>202605</code> (August 2025–May 2026) and the station list updated 08.21.26.
+        Cleaning and aggregation: <code>scripts/clean_bluebikes.py</code>.</p>
+    </div>
+    <div class="table-wrap wide"><table class="cleaning" id="cleaning-table"></table></div>
+    <div class="prose">
+      <p class="small" id="method-notes"></p>
+      <p class="small">Team: Amya Walters, Wesley Ekes, Layla Ismail · Harvard CS1710, Fall 2026 · Charts built with
+        <a href="https://d3js.org" target="_blank" rel="noopener">D3.js v7</a>.</p>
+    </div>
+  </details>
+</section>
+
+</main>
+
+<div class="tooltip" id="tooltip" role="tooltip" hidden></div>
+
+<script src="lib/d3.v7.9.0.min.js"></script>
+<script src="js/state.js?v=2026-11-30i"></script>
+<script src="js/tooltip.js?v=2026-11-30i"></script>
+<script src="js/netflow.js?v=2026-11-30i"></script>
+<script src="js/glyph.js?v=2026-11-30i"></script>
+<script src="js/rings.js?v=2026-11-30i"></script>
+<script src="js/shuttle.js?v=2026-11-30i"></script>
+<script src="js/map.js?v=2026-11-30i"></script>
+<script src="js/scrolly.js?v=2026-11-30i"></script>
+<script src="js/chapters.js?v=2026-11-30i"></script>
+<script src="js/reveal.js?v=2026-11-30i"></script>
+<script src="js/main.js?v=2026-11-30i"></script>
+</body>
+</html>

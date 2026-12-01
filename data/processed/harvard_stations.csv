@@ -1,0 +1,13 @@
+station_id,name,short,zone,role,lat,lng,docks,historic_id,match_method,nearest_landmark,nearest_landmark_m
+M32038,Harvard University River Houses at DeWolfe St / Cowperthwaite St,River Houses,River,residential,42.369239,-71.11687,21,97,exact name,River Houses,69
+M32014,Harvard University Housing - 115 Putnam Ave at Peabody Terrace,Peabody Terrace,River,residential,42.366621,-71.114214,15,87,exact name,River Houses,400
+M32024,Harvard University Radcliffe Quadrangle at Shepard St / Garden St,Radcliffe Quad,Quad,residential,42.380287,-71.125107,19,104,exact name,Radcliffe Quad,157
+A32006,Soldiers Field Park - 111 Western Ave,Soldiers Field Park,SEC & Allston,residential,42.364263,-71.118276,15,17,exact name,SEC (150 Western Ave),548
+M32018,Harvard Square at Mass Ave/ Dunster,Harvard Sq (Mass Ave),Yard & Square,academic,42.373268,-71.118579,19,74,exact name,Harvard Yard,185
+M32017,Harvard Square at Brattle St / Eliot St,Harvard Sq (Brattle),Yard & Square,academic,42.373329,-71.120986,15,73,exact name,Harvard Yard,350
+M32016,Harvard Kennedy School at Bennett St / Eliot St,Kennedy School,Yard & Square,academic,42.372217,-71.121881,23,70,exact name,Harvard Yard,472
+M32021,Harvard University Gund Hall at Quincy St / Kirkland St,Gund Hall,Yard & Square,academic,42.376369,-71.114025,15,110,exact name,Harvard Yard,324
+M32020,Harvard Law School at Mass Ave / Jarvis St,Law School,Yard & Square,academic,42.379011,-71.119945,19,89,exact name,Radcliffe Quad,525
+M32023,Harvard University / SEAS Cruft-Pierce Halls at 29 Oxford St,Oxford St (SEAS),Yard & Square,academic,42.377945,-71.116865,17,108,exact name,Harvard Yard,389
+A32011,Innovation Lab - 125 Western Ave at Batten Way,Innovation Lab (Batten Way),SEC & Allston,academic,42.363713,-71.124598,19,29,exact name,SEC (150 Western Ave),25
+A32014,Stadium Rd at Western Ave,Stadium Rd / Western Ave,SEC & Allston,academic,42.36306,-71.125045,32,,exact name,SEC (150 Western Ave),72
